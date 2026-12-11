@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,69 +6,319 @@
 <title>JaatOG Rank Overlay</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{
+  --aura-1: rgba(138, 43, 226, 0.72);
+  --aura-2: rgba(59, 130, 246, 0.65);
+  --border-glow: rgba(139, 92, 246, 0.85);
+  --accent-bright: #a855f7;
+  --accent-blue: #3b82f6;
+}
+
 *{box-sizing:border-box}
-body{margin:0;background:transparent;color:white;font-family:Arial,sans-serif}
+body{
+  margin:0;
+  background:transparent;
+  color:#ffffff;
+  font-family:"Arial Black",Impact,Haettenschweiler,sans-serif;
+  overflow:hidden;
+}
 
+/* ================= OVERLAY CONTAINER ================= */
 #overlay{
-display:none;width:330px;padding:13px 17px;
-border:1px solid rgba(75,153,255,.72);
-border-radius:13px;
-background:linear-gradient(135deg,rgba(7,13,27,.96),rgba(10,22,42,.92));
-box-shadow:0 0 18px rgba(37,119,255,.22)
+  display:none;
+  position:relative;
+  width:680px;
+  padding:22px 24px 18px 18px;
+  background:transparent;
+  user-select:none;
 }
 
-.player{
-text-align:center;font-size:23px;font-weight:900;
-letter-spacing:3px;margin-bottom:10px;color:#f4f8ff;
-text-shadow:0 0 12px rgba(92,157,255,.45)
+.hud-shell{
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:132px;
+  filter:drop-shadow(0 10px 24px rgba(0,0,0,0.75));
 }
 
-.rank-row{
-display:flex;align-items:center;
-justify-content:flex-start;gap:13px
+/* Left Rank Emblem + Crown + Smoke Aura */
+.badge-stage{
+  position:relative;
+  z-index:4;
+  width:132px;
+  height:132px;
+  flex:0 0 132px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin-right:-24px;
+}
+
+.badge-aura{
+  position:absolute;
+  inset:-14px;
+  border-radius:36%;
+  background:
+    radial-gradient(circle at 35% 35%, var(--aura-1), transparent 62%),
+    radial-gradient(circle at 75% 70%, var(--aura-2), transparent 65%);
+  filter:blur(14px);
+  transform:rotate(12deg);
+  animation:auraPulse 3.4s ease-in-out infinite alternate;
+  pointer-events:none;
+}
+
+@keyframes auraPulse{
+  0%{opacity:0.75;transform:scale(0.96) rotate(8deg)}
+  100%{opacity:1;transform:scale(1.05) rotate(16deg)}
+}
+
+.crown{
+  position:absolute;
+  top:-14px;
+  left:50%;
+  transform:translateX(-50%) rotate(-4deg);
+  width:46px;
+  height:26px;
+  z-index:6;
+  filter:drop-shadow(0 3px 6px rgba(0,0,0,0.85));
+}
+
+.diamond-frame{
+  position:relative;
+  width:92px;
+  height:92px;
+  transform:rotate(45deg);
+  border-radius:12px;
+  background:linear-gradient(145deg,#2c3240,#11151f 65%,#090c12);
+  border:2.5px solid rgba(226,232,240,0.55);
+  box-shadow:
+    0 0 0 2px rgba(15,23,42,0.9),
+    0 0 22px var(--aura-1),
+    inset 0 0 14px rgba(255,255,255,0.12);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+.diamond-frame::before{
+  content:"";
+  position:absolute;
+  inset:5px;
+  border-radius:8px;
+  border:1px solid rgba(255,255,255,0.16);
+  pointer-events:none;
 }
 
 #rankIcon{
-width:66px;height:66px;flex:0 0 66px;
-object-fit:contain;
-filter:drop-shadow(0 0 7px rgba(77,150,255,.25))
+  width:84px;
+  height:84px;
+  transform:rotate(-45deg) scale(1.12);
+  object-fit:contain;
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,0.85));
 }
 
-.rank-copy{flex:1;min-width:0;text-align:left}
+/* Right Angled Esports Panel */
+.panel-wrap{
+  position:relative;
+  flex:1;
+  min-width:0;
+  z-index:2;
+}
+
+/* Outer glowing neon border frame */
+.panel-border{
+  position:relative;
+  padding:2.5px;
+  background:linear-gradient(
+    95deg,
+    #a855f7 0%,
+    #7c3aed 38%,
+    #3b82f6 76%,
+    #60a5fa 100%
+  );
+  clip-path:polygon(
+    22px 0%,
+    calc(100% - 26px) 0%,
+    100% 24px,
+    100% calc(100% - 24px),
+    calc(100% - 22px) 100%,
+    14px 100%,
+    0% calc(100% - 20px),
+    0% 18px
+  );
+  box-shadow:
+    0 0 22px rgba(139,92,246,0.45),
+    0 0 28px rgba(59,130,246,0.35);
+}
+
+.panel-body{
+  position:relative;
+  background:
+    radial-gradient(circle at 88% 78%, rgba(148,163,184,0.18), transparent 45%),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255,255,255,0.025) 0px,
+      rgba(255,255,255,0.025) 2px,
+      transparent 2px,
+      transparent 9px
+    ),
+    linear-gradient(105deg,#090c14 0%,#111624 52%,#0b0f19 100%);
+  clip-path:polygon(
+    21px 0%,
+    calc(100% - 25px) 0%,
+    100% 23px,
+    100% calc(100% - 23px),
+    calc(100% - 21px) 100%,
+    13px 100%,
+    0% calc(100% - 19px),
+    0% 17px
+  );
+  padding:10px 18px 0 36px;
+}
+
+/* Top corner decorative slash bars */
+.corner-ticks{
+  position:absolute;
+  top:8px;
+  right:18px;
+  display:flex;
+  gap:5px;
+  transform:skewX(-28deg);
+  opacity:0.85;
+}
+.corner-ticks span{
+  display:block;
+  width:7px;
+  height:12px;
+  background:linear-gradient(180deg,#f8fafc,#94a3b8);
+}
+
+/* Header: JAATOG + ASCENDANT 2 */
+.header-block{
+  padding-bottom:9px;
+}
+
+.player{
+  font-size:38px;
+  line-height:0.95;
+  font-weight:900;
+  font-style:italic;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:#f8fafc;
+  text-shadow:
+    0 0 12px rgba(216,180,254,0.35),
+    0 3px 0 #090c14,
+    0 6px 14px rgba(0,0,0,0.9);
+  /* Subtle jagged/brush slash feel */
+  clip-path:inset(-6px -4px -4px -2px);
+}
 
 .rank{
-font-size:18px;font-weight:900;
-letter-spacing:1.1px;color:white;line-height:1.2
+  margin-top:4px;
+  font-size:19px;
+  line-height:1.05;
+  font-weight:900;
+  font-style:italic;
+  letter-spacing:2.2px;
+  text-transform:uppercase;
+  color:#e2e8f0;
+  text-shadow:0 2px 8px rgba(0,0,0,0.85);
 }
 
-.stats{
-display:flex;align-items:center;gap:10px;
-margin-top:6px;flex-wrap:wrap
+/* Bottom Stat Bar: 87 RR | W 12 | L 5 */
+.stats-bar{
+  display:grid;
+  grid-template-columns:1.15fr 1fr 0.9fr;
+  align-items:center;
+  margin:0 -18px;
+  padding:8px 22px 9px 36px;
+  background:linear-gradient(90deg,rgba(15,23,42,0.94),rgba(23,31,52,0.88) 70%,rgba(148,163,184,0.14));
+  border-top:1.5px solid rgba(148,163,184,0.32);
 }
 
-.rr{font-size:16px;font-weight:800;color:#82b7ff}
-.record{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
-.win{color:#55df9a}
-.loss{color:#ff7777}
+.stat-cell{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:7px;
+  font-style:italic;
+  font-weight:900;
+  letter-spacing:1px;
+  position:relative;
+}
 
+.stat-cell:not(:last-child)::after{
+  content:"";
+  position:absolute;
+  right:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:1.5px;
+  height:20px;
+  background:rgba(148,163,184,0.35);
+}
+
+.rr-val{
+  font-size:24px;
+  color:#ffffff;
+}
+.rr-unit{
+  font-size:16px;
+  color:#cbd5e1;
+  letter-spacing:1.5px;
+}
+
+.wl-label{
+  font-size:21px;
+}
+.wl-num{
+  font-size:25px;
+  color:#ffffff;
+}
+
+.win-cell .wl-label{
+  color:#22c55e;
+  text-shadow:0 0 12px rgba(34,197,94,0.45);
+}
+
+.loss-cell .wl-label{
+  color:#ef4444;
+  text-shadow:0 0 12px rgba(239,68,68,0.45);
+}
+
+/* ================= ADMIN PANEL (UNCHANGED FUNCTIONALITY) ================= */
 .admin{
-max-width:420px;margin:24px auto;padding:22px;
-background:#101827;border:1px solid #29364e;
-border-radius:16px;color:white
+  max-width:420px;
+  margin:24px auto;
+  padding:22px;
+  background:#101827;
+  border:1px solid #29364e;
+  border-radius:16px;
+  color:white;
+  font-family:Arial,sans-serif;
 }
 
 h2{margin:0 0 18px}
 label{display:block;margin:14px 0 6px;font-size:13px}
 
 input,select,button{
-width:100%;padding:12px;border-radius:8px;
-border:1px solid #35445d;background:#0b1220;
-color:white;font-size:15px
+  width:100%;
+  padding:12px;
+  border-radius:8px;
+  border:1px solid #35445d;
+  background:#0b1220;
+  color:white;
+  font-size:15px;
 }
 
 button{
-margin-top:16px;background:#2563eb;
-border:0;font-weight:bold;cursor:pointer
+  margin-top:16px;
+  background:#2563eb;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
 }
 
 #status{font-size:13px;margin-top:12px;color:#a9c7ff}
@@ -80,14 +329,60 @@ border:0;font-weight:bold;cursor:pointer
 <body>
 
 <div id="overlay">
-  <div class="player" id="player">JAATOG</div>
-  <div class="rank-row">
-    <img id="rankIcon" alt="Rank icon">
-    <div class="rank-copy">
-      <div class="rank" id="rank">LOADING...</div>
-      <div class="stats">
-        <span class="rr" id="rr"></span>
-        <span class="record" id="record"></span>
+  <div class="hud-shell">
+    <div class="badge-stage">
+      <div class="badge-aura" id="badgeAura"></div>
+
+      <!-- Crown above rank emblem -->
+      <svg class="crown" viewBox="0 0 64 36" fill="none" aria-hidden="true">
+        <path d="M5 29L2 9L18 19L32 4L46 19L62 9L59 29H5Z"
+              fill="url(#crownGrad)" stroke="#090c14" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M5 29H59V34H5V29Z"
+              fill="#cbd5e1" stroke="#090c14" stroke-width="2"/>
+        <circle cx="32" cy="18" r="2.5" fill="#e2e8f0"/>
+        <circle cx="17" cy="23" r="2" fill="#e2e8f0"/>
+        <circle cx="47" cy="23" r="2" fill="#e2e8f0"/>
+        <defs>
+          <linearGradient id="crownGrad" x1="32" y1="4" x2="32" y2="29" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="55%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#64748b"/>
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <div class="diamond-frame">
+        <img id="rankIcon" alt="Rank icon">
+      </div>
+    </div>
+
+    <div class="panel-wrap">
+      <div class="panel-border">
+        <div class="panel-body">
+          <div class="corner-ticks" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+
+          <div class="header-block">
+            <div class="player" id="player">JAATOG</div>
+            <div class="rank" id="rank">LOADING...</div>
+          </div>
+
+          <div class="stats-bar">
+            <div class="stat-cell">
+              <span class="rr-val" id="rrVal">0</span>
+              <span class="rr-unit">RR</span>
+            </div>
+            <div class="stat-cell win-cell">
+              <span class="wl-label">W</span>
+              <span class="wl-num" id="winsVal">0</span>
+            </div>
+            <div class="stat-cell loss-cell">
+              <span class="wl-label">L</span>
+              <span class="wl-num" id="lossesVal">0</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -174,6 +469,18 @@ IMMORTAL:24,
 RADIANT:27
 };
 
+const RANK_AURA={
+IRON:["rgba(148,163,184,0.55)","rgba(71,85,105,0.5)"],
+BRONZE:["rgba(180,83,9,0.65)","rgba(120,53,15,0.55)"],
+SILVER:["rgba(203,213,225,0.65)","rgba(100,116,139,0.55)"],
+GOLD:["rgba(234,179,8,0.72)","rgba(202,138,4,0.55)"],
+PLATINUM:["rgba(34,211,238,0.68)","rgba(14,116,144,0.55)"],
+DIAMOND:["rgba(192,132,252,0.72)","rgba(168,85,247,0.55)"],
+ASCENDANT:["rgba(168,85,247,0.75)","rgba(59,130,246,0.62)"],
+IMMORTAL:["rgba(244,63,94,0.75)","rgba(159,18,57,0.6)"],
+RADIANT:["rgba(254,240,138,0.8)","rgba(56,189,248,0.65)"]
+};
+
 function rankIconUrl(rank,tier){
 const first=RANK_FIRST_TIER[rank]??27;
 
@@ -184,10 +491,18 @@ const iconTier=rank==="RADIANT"
 return `https://media.valorant-api.com/competitivetiers/${TIER_SET}/${iconTier}/largeicon.png`;
 }
 
+function applyRankTheme(rank){
+const palette=RANK_AURA[rank]||RANK_AURA.ASCENDANT;
+document.documentElement.style.setProperty("--aura-1",palette[0]);
+document.documentElement.style.setProperty("--aura-2",palette[1]);
+}
+
 function paintRank(data){
 
 const name=String(data.rank_name||"UNRANKED").toUpperCase();
 const tier=Number(data.rank_tier||1);
+
+applyRankTheme(name);
 
 $("player").textContent=data.player_name||"JAATOG";
 
@@ -195,15 +510,13 @@ $("rank").textContent=name==="RADIANT"
 ?"RADIANT"
 :`${name} ${tier}`;
 
-$("rr").textContent=data.rr==null
-?""
-:`${data.rr} RR`;
+$("rrVal").textContent=data.rr==null?"0":String(data.rr);
 
 const wins=Number(data.wins||0);
 const losses=Number(data.losses||0);
 
-$("record").innerHTML=
-`<span class="win">W${wins}</span> <span class="loss">L${losses}</span>`;
+$("winsVal").textContent=String(wins);
+$("lossesVal").textContent=String(losses);
 
 $("rankIcon").src=rankIconUrl(name,tier);
 
