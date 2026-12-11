@@ -9,12 +9,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Russo+One&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{
-  --aura-1: rgba(147, 51, 234, 0.85);
-  --aura-2: rgba(59, 130, 246, 0.72);
-  --glow-main: rgba(168, 85, 247, 0.75);
-}
-
 *{box-sizing:border-box}
 html,body{
   margin:0;
@@ -26,265 +20,179 @@ html,body{
   overflow-x:hidden;
 }
 
-/* ================= OVERLAY WRAPPER (FITS MOBILE & STREAM) ================= */
+/* ================= OVERLAY (EXACT FRAME ALIGNMENT) ================= */
 #overlay{
   display:none;
   width:100%;
-  max-width:740px;
-  padding:22px 10px 18px;
+  padding:14px 8px;
   background:transparent;
   user-select:none;
 }
 
-.hud-scale{
-  width:700px;
+.hud-scaler{
+  width:960px;
   max-width:100%;
   transform-origin:top left;
 }
 
-.hud-shell{
+.hud-canvas{
   position:relative;
-  display:flex;
-  align-items:center;
-  min-height:142px;
-  filter:drop-shadow(0 12px 26px rgba(0,0,0,0.85));
+  width:960px;
+  height:540px;
+  background:transparent;
 }
 
-/* Left Rank Emblem + Crown + Smoke */
-.badge-stage{
-  position:relative;
-  z-index:5;
-  width:136px;
-  height:136px;
-  flex:0 0 136px;
+.frame-bg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* 1. Left Diamond Emblem Slot */
+.slot-icon{
+  position:absolute;
+  left:192px;
+  top:202px;
+  width:128px;
+  height:128px;
   display:flex;
   align-items:center;
   justify-content:center;
-  margin-right:-20px;
-}
-
-.smoke-left{
-  position:absolute;
-  left:-24px;
-  top:-14px;
-  width:155px;
-  height:155px;
-  background:
-    radial-gradient(circle at 28% 45%, var(--aura-1), transparent 58%),
-    radial-gradient(circle at 68% 72%, var(--aura-2), transparent 62%),
-    radial-gradient(circle at 48% 22%, rgba(192,132,252,0.55), transparent 55%);
-  filter:blur(13px);
-  pointer-events:none;
-  animation:smokeDrift 3.6s ease-in-out infinite alternate;
-}
-
-@keyframes smokeDrift{
-  0%{transform:translate(0px,0px) scale(0.96)}
-  100%{transform:translate(4px,-4px) scale(1.06)}
-}
-
-.crown{
-  position:absolute;
-  top:-15px;
-  left:50%;
-  transform:translateX(-50%) rotate(-3deg);
-  width:52px;
-  height:28px;
-  z-index:7;
-  filter:drop-shadow(0 4px 8px rgba(0,0,0,0.9));
-}
-
-.diamond-frame{
-  position:relative;
-  width:92px;
-  height:92px;
-  transform:rotate(45deg);
-  border-radius:10px;
-  background:linear-gradient(145deg,#333b4d,#121722 60%,#080b11);
-  border:3px solid #cbd5e1;
-  box-shadow:
-    0 0 0 2px #090c14,
-    0 0 24px var(--aura-1),
-    inset 0 0 14px rgba(255,255,255,0.18);
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-}
-
-.diamond-frame::after{
-  content:"";
-  position:absolute;
-  inset:4px;
-  border-radius:7px;
-  border:1px solid rgba(255,255,255,0.22);
-  pointer-events:none;
+  z-index:3;
 }
 
 #rankIcon{
-  width:86px;
-  height:86px;
-  transform:rotate(-45deg) scale(1.14);
+  width:118px;
+  height:118px;
   object-fit:contain;
-  filter:drop-shadow(0 4px 10px rgba(0,0,0,0.9));
+  filter:drop-shadow(0 4px 10px rgba(0,0,0,0.85));
 }
 
-/* Right Angled Metallic + Neon Panel */
-.panel-outer{
-  position:relative;
-  flex:1;
-  min-width:0;
-  z-index:2;
-  padding:3px;
-  background:linear-gradient(
-    90deg,
-    #c084fc 0%,
-    #7e22ce 28%,
-    #4f46e5 62%,
-    #38bdf8 100%
-  );
-  clip-path:polygon(
-    24px 0%,
-    calc(100% - 28px) 0%,
-    100% 24px,
-    100% calc(100% - 22px),
-    calc(100% - 24px) 100%,
-    12px 100%,
-    0% calc(100% - 18px),
-    0% 18px
-  );
-  box-shadow:
-    0 0 22px var(--glow-main),
-    0 0 28px rgba(56,189,248,0.35);
-}
-
-.panel-inner{
-  position:relative;
-  background:
-    radial-gradient(circle at 86% 82%, rgba(203,213,225,0.22), transparent 44%),
-    radial-gradient(circle at 20% 25%, rgba(126,34,206,0.22), transparent 50%),
-    repeating-linear-gradient(
-      -38deg,
-      rgba(255,255,255,0.03) 0px,
-      rgba(255,255,255,0.03) 2px,
-      transparent 2px,
-      transparent 8px
-    ),
-    linear-gradient(110deg,#070a10 0%,#101522 50%,#080c14 100%);
-  clip-path:polygon(
-    23px 0%,
-    calc(100% - 27px) 0%,
-    100% 23px,
-    100% calc(100% - 21px),
-    calc(100% - 23px) 100%,
-    11px 100%,
-    0% calc(100% - 17px),
-    0% 17px
-  );
-  padding:10px 18px 0 34px;
-}
-
-/* Top-right slash ticks */
-.top-ticks{
+/* 2. Player Name (JAATOG) */
+.slot-player{
   position:absolute;
-  top:9px;
-  right:20px;
-  display:flex;
-  gap:5px;
-  transform:skewX(-28deg);
-}
-.top-ticks span{
-  width:8px;
-  height:13px;
-  background:linear-gradient(180deg,#ffffff,#94a3b8);
-  border-radius:1px;
-}
-
-/* Vertical divider bar after badge */
-.v-divider{
-  position:absolute;
-  left:18px;
-  top:12px;
-  bottom:48px;
-  width:2px;
-  background:linear-gradient(180deg,rgba(255,255,255,0.65),rgba(148,163,184,0.12));
-}
-
-.header-area{
-  padding-bottom:8px;
-}
-
-.player{
+  left:354px;
+  top:146px;
+  width:430px;
   font-family:"Permanent Marker","Russo One","Arial Black",sans-serif;
-  font-size:40px;
+  font-size:66px;
   line-height:0.95;
   letter-spacing:2px;
   text-transform:uppercase;
   color:#f8fafc;
   text-shadow:
-    0 0 12px rgba(216,180,254,0.4),
-    0 3px 0 #05070c,
-    0 7px 14px rgba(0,0,0,0.95);
+    0 3px 0 #090c14,
+    0 0 14px rgba(192,132,252,0.35),
+    0 8px 18px rgba(0,0,0,0.95);
   white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  z-index:3;
 }
 
-.rank{
+/* 3. Rank Title (ASCENDANT 1) */
+.slot-rank{
+  position:absolute;
+  left:436px;
+  top:226px;
+  width:360px;
   font-family:"Russo One","Teko","Arial Black",sans-serif;
   font-style:italic;
-  font-size:21px;
+  font-size:32px;
   line-height:1.05;
-  letter-spacing:2.4px;
+  letter-spacing:2.5px;
   text-transform:uppercase;
   color:#e2e8f0;
-  margin-top:4px;
-  text-shadow:0 2px 8px rgba(0,0,0,0.9);
+  text-shadow:0 3px 10px rgba(0,0,0,0.9);
   white-space:nowrap;
+  z-index:3;
 }
 
-/* Bottom Stat Strip: 99 RR | W ... | L ... */
-.stats-strip{
-  display:grid;
-  grid-template-columns:1.15fr 1fr 0.9fr;
-  align-items:center;
-  margin:0 -18px;
-  padding:8px 18px 9px 30px;
-  background:linear-gradient(
-    90deg,
-    rgba(10,14,24,0.96),
-    rgba(20,27,45,0.92) 68%,
-    rgba(148,163,184,0.16)
-  );
-  border-top:1.5px solid rgba(203,213,225,0.28);
-}
-
-.stat-box{
-  position:relative;
+/* 4. Bottom 3 Stat Boxes (RR | W | L) */
+.slot-rr{
+  position:absolute;
+  left:272px;
+  top:286px;
+  width:236px;
+  height:56px;
   display:flex;
-  align-items:baseline;
+  align-items:center;
   justify-content:center;
-  gap:6px;
+  gap:10px;
   font-family:"Russo One","Teko","Arial Black",sans-serif;
   font-style:italic;
-  white-space:nowrap;
+  z-index:3;
 }
 
-.stat-box:not(:last-child)::after{
-  content:"";
+.rr-num{
+  font-size:36px;
+  color:#ffffff;
+  text-shadow:0 2px 8px rgba(0,0,0,0.9);
+}
+
+.rr-unit{
+  font-size:24px;
+  color:#e2e8f0;
+  letter-spacing:1.5px;
+}
+
+.slot-win{
   position:absolute;
-  right:0;
-  top:50%;
-  transform:translateY(-50%);
-  width:1.5px;
-  height:20px;
-  background:rgba(203,213,225,0.32);
+  left:514px;
+  top:286px;
+  width:154px;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-family:"Russo One","Teko","Arial Black",sans-serif;
+  font-style:italic;
+  z-index:3;
 }
 
-.rr-num{font-size:23px;color:#ffffff}
-.rr-txt{font-size:15px;color:#cbd5e1;letter-spacing:1.5px}
+.win-lbl{
+  font-size:32px;
+  color:#22c55e;
+  text-shadow:0 0 12px rgba(34,197,94,0.45);
+}
 
-.w-tag{font-size:20px;color:#22c55e;text-shadow:0 0 12px rgba(34,197,94,0.5)}
-.l-tag{font-size:20px;color:#ef4444;text-shadow:0 0 12px rgba(239,68,68,0.5)}
-.wl-num{font-size:23px;color:#ffffff}
+.win-num{
+  font-size:36px;
+  color:#ffffff;
+  text-shadow:0 2px 8px rgba(0,0,0,0.9);
+}
+
+.slot-loss{
+  position:absolute;
+  left:674px;
+  top:286px;
+  width:128px;
+  height:56px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  font-family:"Russo One","Teko","Arial Black",sans-serif;
+  font-style:italic;
+  z-index:3;
+}
+
+.loss-lbl{
+  font-size:32px;
+  color:#ef4444;
+  text-shadow:0 0 12px rgba(239,68,68,0.45);
+}
+
+.loss-num{
+  font-size:36px;
+  color:#ffffff;
+  text-shadow:0 2px 8px rgba(0,0,0,0.9);
+}
 
 /* ================= ADMIN PANEL ================= */
 .admin{
@@ -327,60 +235,30 @@ button{
 <body>
 
 <div id="overlay">
-  <div class="hud-scale" id="hudScale">
-    <div class="hud-shell">
-      <div class="badge-stage">
-        <div class="smoke-left"></div>
+  <div class="hud-scaler" id="hudScaler">
+    <div class="hud-canvas">
+      <img id="frameBg" class="frame-bg" alt="Overlay frame">
 
-        <svg class="crown" viewBox="0 0 64 36" fill="none" aria-hidden="true">
-          <path d="M5 29L2 9L18 19L32 4L46 19L62 9L59 29H5Z"
-                fill="url(#crownGrad)" stroke="#090c14" stroke-width="2.5" stroke-linejoin="round"/>
-          <path d="M5 29H59V34H5V29Z"
-                fill="#cbd5e1" stroke="#090c14" stroke-width="2"/>
-          <circle cx="32" cy="18" r="2.5" fill="#f8fafc"/>
-          <circle cx="17" cy="23" r="2" fill="#f8fafc"/>
-          <circle cx="47" cy="23" r="2" fill="#f8fafc"/>
-          <defs>
-            <linearGradient id="crownGrad" x1="32" y1="4" x2="32" y2="29" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#ffffff"/>
-              <stop offset="55%" stop-color="#cbd5e1"/>
-              <stop offset="100%" stop-color="#64748b"/>
-            </linearGradient>
-          </defs>
-        </svg>
-
-        <div class="diamond-frame">
-          <img id="rankIcon" alt="Rank icon">
-        </div>
+      <div class="slot-icon">
+        <img id="rankIcon" alt="Rank icon">
       </div>
 
-      <div class="panel-outer">
-        <div class="panel-inner">
-          <div class="v-divider"></div>
-          <div class="top-ticks" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
+      <div class="slot-player" id="player">JAATOG</div>
+      <div class="slot-rank" id="rank">LOADING...</div>
 
-          <div class="header-area">
-            <div class="player" id="player">JAATOG</div>
-            <div class="rank" id="rank">LOADING...</div>
-          </div>
+      <div class="slot-rr">
+        <span class="rr-num" id="rrVal">0</span>
+        <span class="rr-unit">RR</span>
+      </div>
 
-          <div class="stats-strip">
-            <div class="stat-box">
-              <span class="rr-num" id="rrVal">0</span>
-              <span class="rr-txt">RR</span>
-            </div>
-            <div class="stat-box">
-              <span class="w-tag">W</span>
-              <span class="wl-num" id="winsVal">0</span>
-            </div>
-            <div class="stat-box">
-              <span class="l-tag">L</span>
-              <span class="wl-num" id="lossesVal">0</span>
-            </div>
-          </div>
-        </div>
+      <div class="slot-win">
+        <span class="win-lbl">W</span>
+        <span class="win-num" id="winsVal">0</span>
+      </div>
+
+      <div class="slot-loss">
+        <span class="loss-lbl">L</span>
+        <span class="loss-num" id="lossesVal">0</span>
       </div>
     </div>
   </div>
@@ -442,6 +320,9 @@ button{
 </div>
 
 <script>
+// Apni frame PNG ka link / Vercel path yahan daalo (e.g. "./frame.png")
+const FRAME_IMAGE_URL = "./frame.png";
+
 const SUPABASE_URL="https://kfnzsclikrzzrphzdsoz.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_xgwPhgT-GbxK3k1obG8vMg_le0YWUg0";
 
@@ -467,26 +348,15 @@ IMMORTAL:24,
 RADIANT:27
 };
 
-const RANK_AURA={
-IRON:["rgba(148,163,184,0.65)","rgba(71,85,105,0.5)"],
-BRONZE:["rgba(180,83,9,0.75)","rgba(120,53,15,0.55)"],
-SILVER:["rgba(203,213,225,0.75)","rgba(100,116,139,0.55)"],
-GOLD:["rgba(234,179,8,0.8)","rgba(202,138,4,0.6)"],
-PLATINUM:["rgba(34,211,238,0.75)","rgba(14,116,144,0.6)"],
-DIAMOND:["rgba(192,132,252,0.8)","rgba(168,85,247,0.6)"],
-ASCENDANT:["rgba(147,51,234,0.85)","rgba(59,130,246,0.72)"],
-IMMORTAL:["rgba(244,63,94,0.82)","rgba(159,18,57,0.65)"],
-RADIANT:["rgba(254,240,138,0.88)","rgba(56,189,248,0.7)"]
-};
-
 function fitOverlayToViewport(){
-const scaleEl=$("hudScale");
-if(!scaleEl)return;
-const baseWidth=700;
-const avail=Math.max(window.innerWidth-16,260);
-const scale=Math.min(1,avail/baseWidth);
-scaleEl.style.transform=`scale(${scale})`;
-scaleEl.style.marginBottom=`-${Math.round((1-scale)*165)}px`;
+const scaler=$("hudScaler");
+if(!scaler)return;
+const baseW=960;
+const baseH=540;
+const availW=Math.max(window.innerWidth-16,240);
+const scale=Math.min(1,availW/baseW);
+scaler.style.transform=`scale(${scale})`;
+scaler.style.marginBottom=`-${Math.round((1-scale)*baseH)}px`;
 }
 
 function rankIconUrl(rank,tier){
@@ -499,18 +369,10 @@ const iconTier=rank==="RADIANT"
 return `https://media.valorant-api.com/competitivetiers/${TIER_SET}/${iconTier}/largeicon.png`;
 }
 
-function applyRankTheme(rank){
-const palette=RANK_AURA[rank]||RANK_AURA.ASCENDANT;
-document.documentElement.style.setProperty("--aura-1",palette[0]);
-document.documentElement.style.setProperty("--aura-2",palette[1]);
-}
-
 function paintRank(data){
 
 const name=String(data.rank_name||"UNRANKED").toUpperCase();
 const tier=Number(data.rank_tier||1);
-
-applyRankTheme(name);
 
 $("player").textContent=data.player_name||"JAATOG";
 
@@ -542,6 +404,7 @@ if(isOverlay){
 
 $("overlay").style.display="block";
 $("admin").style.display="none";
+$("frameBg").src=FRAME_IMAGE_URL;
 fitOverlayToViewport();
 window.addEventListener("resize",fitOverlayToViewport);
 
