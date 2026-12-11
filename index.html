@@ -6,73 +6,161 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JaatOG Rank Overlay</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:transparent;color:white;font-family:Arial,sans-serif}
 
-#overlay{
-display:none;width:330px;padding:13px 17px;
-border:1px solid rgba(75,153,255,.72);
-border-radius:13px;
-background:linear-gradient(135deg,rgba(7,13,27,.96),rgba(10,22,42,.92));
-box-shadow:0 0 18px rgba(37,119,255,.22)
+body{
+margin:0;
+background:transparent;
+color:white;
+font-family:Arial,sans-serif
 }
 
-.player{
-text-align:center;font-size:23px;font-weight:900;
-letter-spacing:3px;margin-bottom:10px;color:#f4f8ff;
-text-shadow:0 0 12px rgba(92,157,255,.45)
+/* COMPACT BLACK & WHITE HUD */
+#overlay{
+display:none;
+width:330px;
+padding:10px 13px;
+border:1px solid rgba(190,195,215,.48);
+border-radius:10px;
+background:
+radial-gradient(ellipse at 13% 50%,rgba(125,65,255,.19),transparent 36%),
+linear-gradient(120deg,rgba(5,5,9,.97),rgba(17,17,23,.96),rgba(5,5,9,.97));
+box-shadow:
+0 0 12px rgba(115,75,255,.18),
+0 0 20px rgba(55,130,255,.10),
+inset 0 1px 0 rgba(255,255,255,.10);
+position:relative;
+overflow:hidden;
+}
+
+#overlay:before{
+content:"";
+position:absolute;
+inset:0;
+border-radius:10px;
+pointer-events:none;
+background:linear-gradient(
+110deg,
+rgba(255,255,255,.07),
+transparent 28%,
+transparent 75%,
+rgba(125,75,255,.07)
+);
 }
 
 .rank-row{
-display:flex;align-items:center;
-justify-content:flex-start;gap:13px
+display:flex;
+align-items:center;
+gap:12px;
+position:relative;
+z-index:1
 }
 
 #rankIcon{
-width:66px;height:66px;flex:0 0 66px;
+width:67px;
+height:67px;
+flex:0 0 67px;
 object-fit:contain;
-filter:drop-shadow(0 0 7px rgba(77,150,255,.25))
+filter:
+drop-shadow(0 0 7px rgba(150,85,255,.55))
+drop-shadow(0 0 12px rgba(70,130,255,.18))
 }
 
-.rank-copy{flex:1;min-width:0;text-align:left}
+.rank-copy{
+flex:1;
+min-width:0;
+text-align:left
+}
+
+.player{
+font-size:21px;
+font-weight:900;
+letter-spacing:2px;
+color:#fff;
+line-height:1.15;
+text-shadow:0 1px 5px rgba(255,255,255,.15);
+margin-bottom:3px
+}
 
 .rank{
-font-size:18px;font-weight:900;
-letter-spacing:1.1px;color:white;line-height:1.2
+font-size:17px;
+font-weight:900;
+letter-spacing:1px;
+color:#e9e9ef;
+line-height:1.2
 }
 
 .stats{
-display:flex;align-items:center;gap:10px;
-margin-top:6px;flex-wrap:wrap
+display:flex;
+align-items:center;
+gap:9px;
+margin-top:7px;
+padding-top:6px;
+border-top:1px solid rgba(255,255,255,.16);
+flex-wrap:wrap
 }
 
-.rr{font-size:16px;font-weight:800;color:#82b7ff}
-.record{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.rr{
+font-size:15px;
+font-weight:900;
+color:#fff
+}
+
+.record{
+font-size:13px;
+font-weight:900;
+letter-spacing:.4px;
+white-space:nowrap
+}
+
 .win{color:#55df9a}
 .loss{color:#ff7777}
 
+/* ADMIN PANEL */
 .admin{
-max-width:420px;margin:24px auto;padding:22px;
-background:#101827;border:1px solid #29364e;
-border-radius:16px;color:white
+max-width:420px;
+margin:24px auto;
+padding:22px;
+background:#101827;
+border:1px solid #29364e;
+border-radius:16px;
+color:white
 }
 
 h2{margin:0 0 18px}
-label{display:block;margin:14px 0 6px;font-size:13px}
+
+label{
+display:block;
+margin:14px 0 6px;
+font-size:13px
+}
 
 input,select,button{
-width:100%;padding:12px;border-radius:8px;
-border:1px solid #35445d;background:#0b1220;
-color:white;font-size:15px
+width:100%;
+padding:12px;
+border-radius:8px;
+border:1px solid #35445d;
+background:#0b1220;
+color:white;
+font-size:15px
 }
 
 button{
-margin-top:16px;background:#2563eb;
-border:0;font-weight:bold;cursor:pointer
+margin-top:16px;
+background:#2563eb;
+border:0;
+font-weight:bold;
+cursor:pointer
 }
 
-#status{font-size:13px;margin-top:12px;color:#a9c7ff}
+#status{
+font-size:13px;
+margin-top:12px;
+color:#a9c7ff
+}
+
 [hidden]{display:none!important}
 </style>
 </head>
@@ -80,10 +168,10 @@ border:0;font-weight:bold;cursor:pointer
 <body>
 
 <div id="overlay">
-  <div class="player" id="player">JAATOG</div>
   <div class="rank-row">
     <img id="rankIcon" alt="Rank icon">
     <div class="rank-copy">
+      <div class="player" id="player">JAATOG</div>
       <div class="rank" id="rank">LOADING...</div>
       <div class="stats">
         <span class="rr" id="rr"></span>
@@ -203,7 +291,7 @@ const wins=Number(data.wins||0);
 const losses=Number(data.losses||0);
 
 $("record").innerHTML=
-`<span class="win">W${wins}</span> <span class="loss">L${losses}</span>`;
+`<span class="win">W${wins}</span> | <span class="loss">L${losses}</span>`;
 
 $("rankIcon").src=rankIconUrl(name,tier);
 
