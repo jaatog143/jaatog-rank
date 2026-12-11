@@ -6,342 +6,87 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JaatOG Rank Overlay</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
+body{margin:0;background:transparent;color:white;font-family:Arial,sans-serif}
 
-body{
-  margin:0;
-  background:transparent;
-  color:white;
-  font-family:Arial,Helvetica,sans-serif;
-}
-
-/* MAIN ESPORTS PANEL */
 #overlay{
-  display:none;
-  width:620px;
-  max-width:100%;
-  padding:25px 30px 20px;
-  position:relative;
-  isolation:isolate;
-  overflow:hidden;
-  background:
-    radial-gradient(ellipse at 13% 50%,rgba(125,45,255,.24),transparent 35%),
-    radial-gradient(ellipse at 90% 80%,rgba(42,105,255,.13),transparent 35%),
-    linear-gradient(110deg,#08080d 0%,#17171d 50%,#08080d 100%);
-  clip-path:polygon(0 0,96% 0,100% 15%,100% 85%,96% 100%,4% 100%,0 85%);
-  filter:drop-shadow(0 0 12px rgba(115,65,255,.35));
+display:none;width:330px;padding:13px 17px;
+border:1px solid rgba(75,153,255,.72);
+border-radius:13px;
+background:linear-gradient(135deg,rgba(7,13,27,.96),rgba(10,22,42,.92));
+box-shadow:0 0 18px rgba(37,119,255,.22)
 }
 
-/* METALLIC OUTER FRAME */
-#overlay:before{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:3;
-  pointer-events:none;
-  background:
-    linear-gradient(110deg,
-      #a9a9b5 0%,
-      #292936 12%,
-      #8b50ff 28%,
-      #242430 43%,
-      #d9d9e4 52%,
-      #292936 72%,
-      #438dff 100%);
-  clip-path:polygon(
-    0 0,96% 0,100% 15%,100% 85%,
-    96% 100%,4% 100%,0 85%
-  );
-  opacity:.95;
+.player{
+text-align:center;font-size:23px;font-weight:900;
+letter-spacing:3px;margin-bottom:10px;color:#f4f8ff;
+text-shadow:0 0 12px rgba(92,157,255,.45)
 }
 
-/* INNER DARK PANEL */
-#overlay:after{
-  content:"";
-  position:absolute;
-  inset:4px;
-  z-index:3;
-  pointer-events:none;
-  background:
-    linear-gradient(110deg,
-      rgba(10,10,15,.98),
-      rgba(20,20,27,.97) 50%,
-      rgba(8,8,14,.98));
-  clip-path:polygon(
-    0 0,96% 0,100% 15%,100% 85%,
-    96% 100%,4% 100%,0 85%
-  );
-}
-
-/* NEON TOP AND BOTTOM LINES */
-.neon-top,.neon-bottom{
-  position:absolute;
-  z-index:5;
-  height:4px;
-  left:8%;
-  right:7%;
-  pointer-events:none;
-  background:linear-gradient(
-    90deg,
-    transparent,
-    #8d35ff,
-    #c6a1ff,
-    #3b8dff,
-    transparent
-  );
-  box-shadow:0 0 12px #873dff,0 0 22px #573dff;
-}
-
-.neon-top{top:8px}
-.neon-bottom{bottom:8px}
-
-/* CONTENT */
 .rank-row{
-  display:flex;
-  align-items:center;
-  gap:25px;
-  position:relative;
-  z-index:6;
-}
-
-/* RANK ICON */
-.icon-wrap{
-  width:165px;
-  height:165px;
-  flex:0 0 165px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  position:relative;
-}
-
-.icon-wrap:before{
-  content:"";
-  position:absolute;
-  width:150px;
-  height:150px;
-  border-radius:50%;
-  background:rgba(125,48,255,.22);
-  filter:blur(24px);
+display:flex;align-items:center;
+justify-content:flex-start;gap:13px
 }
 
 #rankIcon{
-  position:relative;
-  width:145px;
-  height:145px;
-  object-fit:contain;
-  filter:
-    drop-shadow(0 0 8px rgba(151,75,255,.95))
-    drop-shadow(0 0 18px rgba(94,70,255,.65));
+width:66px;height:66px;flex:0 0 66px;
+object-fit:contain;
+filter:drop-shadow(0 0 7px rgba(77,150,255,.25))
 }
 
-/* VERTICAL DIVIDER */
-.vertical-line{
-  width:3px;
-  height:130px;
-  flex:0 0 3px;
-  background:linear-gradient(
-    to bottom,
-    transparent,
-    #eeeeF5,
-    #aaaab8,
-    transparent
-  );
-  opacity:.8;
-}
+.rank-copy{flex:1;min-width:0;text-align:left}
 
-/* RIGHT SIDE */
-.rank-copy{
-  flex:1;
-  min-width:0;
-  text-align:center;
-  padding:2px 8px 0 0;
-}
-
-/* CROWN */
-.crown{
-  font-size:43px;
-  height:43px;
-  line-height:43px;
-  color:#dedee8;
-  text-shadow:0 0 8px rgba(180,145,255,.65);
-  margin-bottom:-2px;
-}
-
-/* PLAYER NAME */
-.player{
-  font-size:55px;
-  font-weight:1000;
-  font-style:italic;
-  letter-spacing:2px;
-  line-height:1.02;
-  color:#fff;
-  white-space:nowrap;
-  text-shadow:
-    2px 3px 0 #4b287d,
-    0 0 12px rgba(165,120,255,.28);
-}
-
-/* RANK TEXT */
 .rank{
-  margin-top:9px;
-  font-size:35px;
-  font-weight:900;
-  font-style:italic;
-  letter-spacing:2px;
-  color:#e8e8ef;
-  text-shadow:0 2px 5px #000;
+font-size:18px;font-weight:900;
+letter-spacing:1.1px;color:white;line-height:1.2
 }
 
-/* STATS ROW */
 .stats{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:27px;
-  margin-top:17px;
-  padding-top:12px;
-  border-top:2px solid rgba(235,235,245,.65);
+display:flex;align-items:center;gap:10px;
+margin-top:6px;flex-wrap:wrap
 }
 
-.rr{
-  font-size:35px;
-  font-weight:1000;
-  font-style:italic;
-  color:#fff;
-  white-space:nowrap;
-}
+.rr{font-size:16px;font-weight:800;color:#82b7ff}
+.record{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.win{color:#55df9a}
+.loss{color:#ff7777}
 
-.record{
-  display:flex;
-  align-items:center;
-  gap:22px;
-  font-size:34px;
-  font-weight:1000;
-  font-style:italic;
-  white-space:nowrap;
-}
-
-.win{color:#00e99a}
-.loss{color:#ff3154}
-
-.stat-sep{
-  width:3px;
-  height:38px;
-  background:rgba(235,235,245,.8);
-}
-
-/* DECORATIVE STRIPES */
-.stripes{
-  position:absolute;
-  z-index:6;
-  right:22px;
-  top:20px;
-  display:flex;
-  gap:7px;
-  transform:skewX(-35deg);
-}
-
-.stripes span{
-  display:block;
-  width:13px;
-  height:30px;
-  background:#e6e6ed;
-}
-
-.stripes span:nth-child(2){opacity:.7}
-.stripes span:nth-child(3){opacity:.4}
-
-/* ADMIN PANEL */
 .admin{
-  max-width:420px;
-  margin:24px auto;
-  padding:22px;
-  background:#101827;
-  border:1px solid #29364e;
-  border-radius:16px;
-  color:white;
+max-width:420px;margin:24px auto;padding:22px;
+background:#101827;border:1px solid #29364e;
+border-radius:16px;color:white
 }
 
 h2{margin:0 0 18px}
-
-label{
-  display:block;
-  margin:14px 0 6px;
-  font-size:13px;
-}
+label{display:block;margin:14px 0 6px;font-size:13px}
 
 input,select,button{
-  width:100%;
-  padding:12px;
-  border-radius:8px;
-  border:1px solid #35445d;
-  background:#0b1220;
-  color:white;
-  font-size:15px;
+width:100%;padding:12px;border-radius:8px;
+border:1px solid #35445d;background:#0b1220;
+color:white;font-size:15px
 }
 
 button{
-  margin-top:16px;
-  background:#2563eb;
-  border:0;
-  font-weight:bold;
-  cursor:pointer;
+margin-top:16px;background:#2563eb;
+border:0;font-weight:bold;cursor:pointer
 }
 
-#status{
-  font-size:13px;
-  margin-top:12px;
-  color:#a9c7ff;
-}
-
+#status{font-size:13px;margin-top:12px;color:#a9c7ff}
 [hidden]{display:none!important}
-
-/* SMALL SCREEN FALLBACK */
-@media(max-width:500px){
-  #overlay{width:100%;padding:15px}
-  .rank-row{gap:12px}
-  .icon-wrap{width:95px;height:110px;flex-basis:95px}
-  #rankIcon{width:95px;height:95px}
-  .vertical-line{height:95px}
-  .player{font-size:30px}
-  .crown{font-size:27px;height:29px;line-height:29px}
-  .rank{font-size:20px}
-  .stats{gap:10px;margin-top:10px;padding-top:8px}
-  .rr{font-size:21px}
-  .record{font-size:20px;gap:10px}
-  .stat-sep{height:25px}
-}
 </style>
 </head>
 
 <body>
 
 <div id="overlay">
-  <div class="neon-top"></div>
-  <div class="neon-bottom"></div>
-
-  <div class="stripes">
-    <span></span><span></span><span></span>
-  </div>
-
+  <div class="player" id="player">JAATOG</div>
   <div class="rank-row">
-    <div class="icon-wrap">
-      <img id="rankIcon" alt="Rank icon">
-    </div>
-
-    <div class="vertical-line"></div>
-
+    <img id="rankIcon" alt="Rank icon">
     <div class="rank-copy">
-      <div class="crown">♛</div>
-      <div class="player" id="player">JAATOG</div>
       <div class="rank" id="rank">LOADING...</div>
-
       <div class="stats">
         <span class="rr" id="rr"></span>
-        <span class="stat-sep"></span>
         <span class="record" id="record"></span>
       </div>
     </div>
@@ -349,57 +94,58 @@ button{
 </div>
 
 <div class="admin" id="admin">
-  <h2>JaatOG Rank Manager</h2>
+<h2>JaatOG Rank Manager</h2>
 
-  <form id="loginForm">
-    <label>Email</label>
-    <input id="email" type="email" required>
+<form id="loginForm">
+<label>Email</label>
+<input id="email" type="email" required>
 
-    <label>Password</label>
-    <input id="password" type="password" required>
+<label>Password</label>
+<input id="password" type="password" required>
 
-    <button type="submit">Sign in</button>
-  </form>
+<button type="submit">Sign in</button>
+</form>
 
-  <form id="rankForm" hidden>
+<form id="rankForm" hidden>
 
-    <label>Player Name</label>
-    <input id="playerName" value="JAATOG" required>
+<label>Player Name</label>
+<input id="playerName" value="JAATOG" required>
 
-    <label>Rank</label>
-    <select id="rankName">
-      <option>IRON</option>
-      <option>BRONZE</option>
-      <option>SILVER</option>
-      <option>GOLD</option>
-      <option>PLATINUM</option>
-      <option>DIAMOND</option>
-      <option>ASCENDANT</option>
-      <option>IMMORTAL</option>
-      <option>RADIANT</option>
-    </select>
+<label>Rank</label>
+<select id="rankName">
+<option>IRON</option>
+<option>BRONZE</option>
+<option>SILVER</option>
+<option>GOLD</option>
+<option>PLATINUM</option>
+<option>DIAMOND</option>
+<option>ASCENDANT</option>
+<option>IMMORTAL</option>
+<option>RADIANT</option>
+</select>
 
-    <label>Division</label>
-    <select id="rankTier">
-      <option value="1">1</option>
-      <option value="2">2</option>
-      <option value="3">3</option>
-    </select>
+<label>Division</label>
+<select id="rankTier">
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+</select>
 
-    <label>RR</label>
-    <input id="rrInput" type="number" min="0" value="0" required>
+<label>RR</label>
+<input id="rrInput" type="number" min="0" value="0" required>
 
-    <label>Wins (Today)</label>
-    <input id="winsInput" type="number" min="0" value="0" required>
+<label>Wins (Today)</label>
+<input id="winsInput" type="number" min="0" value="0" required>
 
-    <label>Losses (Today)</label>
-    <input id="lossesInput" type="number" min="0" value="0" required>
+<label>Losses (Today)</label>
+<input id="lossesInput" type="number" min="0" value="0" required>
 
-    <button type="submit" id="saveBtn">Save Rank</button>
-    <button type="button" id="logoutBtn">Sign Out</button>
-  </form>
+<button type="submit" id="saveBtn">Save Rank</button>
+<button type="button" id="logoutBtn">Sign Out</button>
 
-  <div id="status"></div>
+</form>
+
+<div id="status"></div>
 </div>
 
 <script>
@@ -407,8 +153,8 @@ const SUPABASE_URL="https://kfnzsclikrzzrphzdsoz.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_xgwPhgT-GbxK3k1obG8vMg_le0YWUg0";
 
 const db=window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
+SUPABASE_URL,
+SUPABASE_ANON_KEY
 );
 
 const $=id=>document.getElementById(id);
@@ -417,167 +163,176 @@ const isOverlay=new URLSearchParams(location.search).get("view")==="overlay";
 const TIER_SET="03621f52-342b-cf4e-4f86-9350a49c6d04";
 
 const RANK_FIRST_TIER={
-  IRON:3,
-  BRONZE:6,
-  SILVER:9,
-  GOLD:12,
-  PLATINUM:15,
-  DIAMOND:18,
-  ASCENDANT:21,
-  IMMORTAL:24,
-  RADIANT:27
+IRON:3,
+BRONZE:6,
+SILVER:9,
+GOLD:12,
+PLATINUM:15,
+DIAMOND:18,
+ASCENDANT:21,
+IMMORTAL:24,
+RADIANT:27
 };
 
 function rankIconUrl(rank,tier){
-  const first=RANK_FIRST_TIER[rank]??27;
+const first=RANK_FIRST_TIER[rank]??27;
 
-  const iconTier=rank==="RADIANT"
-    ?27
-    :first+Math.min(Math.max(Number(tier||1),1),3)-1;
+const iconTier=rank==="RADIANT"
+?27
+:first+Math.min(Math.max(Number(tier||1),1),3)-1;
 
-  return `https://media.valorant-api.com/competitivetiers/${TIER_SET}/${iconTier}/largeicon.png`;
+return `https://media.valorant-api.com/competitivetiers/${TIER_SET}/${iconTier}/largeicon.png`;
 }
 
 function paintRank(data){
-  const name=String(data.rank_name||"UNRANKED").toUpperCase();
-  const tier=Number(data.rank_tier||1);
 
-  $("player").textContent=data.player_name||"JAATOG";
+const name=String(data.rank_name||"UNRANKED").toUpperCase();
+const tier=Number(data.rank_tier||1);
 
-  $("rank").textContent=name==="RADIANT"
-    ?"RADIANT"
-    :`${name} ${tier}`;
+$("player").textContent=data.player_name||"JAATOG";
 
-  $("rr").textContent=data.rr==null
-    ?""
-    :`${data.rr} RR`;
+$("rank").textContent=name==="RADIANT"
+?"RADIANT"
+:`${name} ${tier}`;
 
-  const wins=Number(data.wins||0);
-  const losses=Number(data.losses||0);
+$("rr").textContent=data.rr==null
+?""
+:`${data.rr} RR`;
 
-  $("record").innerHTML=
-    `<span class="win">W ${wins}</span><span class="loss">L ${losses}</span>`;
+const wins=Number(data.wins||0);
+const losses=Number(data.losses||0);
 
-  $("rankIcon").src=rankIconUrl(name,tier);
+$("record").innerHTML=
+`<span class="win">W${wins}</span> <span class="loss">L${losses}</span>`;
 
-  $("rankIcon").onerror=()=>{
-    $("rankIcon").style.visibility="hidden";
-  };
+$("rankIcon").src=rankIconUrl(name,tier);
 
-  $("rankIcon").onload=()=>{
-    $("rankIcon").style.visibility="visible";
-  };
+$("rankIcon").onerror=()=>{
+$("rankIcon").style.visibility="hidden";
+};
+
+$("rankIcon").onload=()=>{
+$("rankIcon").style.visibility="visible";
+};
 }
 
 if(isOverlay){
 
-  $("overlay").style.display="block";
-  $("admin").style.display="none";
+$("overlay").style.display="block";
+$("admin").style.display="none";
 
-  async function refreshRank(){
-    const {data,error}=await db
-      .from("rank_settings")
-      .select("player_name,rank_name,rank_tier,rr,wins,losses")
-      .eq("id",1)
-      .maybeSingle();
+async function refreshRank(){
 
-    if(error){
-      $("rank").textContent="RANK UNAVAILABLE";
-      return;
-    }
+const {data,error}=await db
+.from("rank_settings")
+.select("player_name,rank_name,rank_tier,rr,wins,losses")
+.eq("id",1)
+.maybeSingle();
 
-    if(!data){
-      $("rank").textContent="NO RANK SET";
-      return;
-    }
+if(error){
+$("rank").textContent="RANK UNAVAILABLE";
+return;
+}
 
-    paintRank(data);
-  }
+if(!data){
+$("rank").textContent="NO RANK SET";
+return;
+}
 
-  refreshRank();
-  setInterval(refreshRank,5000);
+paintRank(data);
+}
+
+refreshRank();
+setInterval(refreshRank,5000);
 
 }else{
 
-  $("loginForm").addEventListener("submit",async e=>{
-    e.preventDefault();
-    $("status").textContent="Signing in...";
+$("loginForm").addEventListener("submit",async e=>{
 
-    const {error}=await db.auth.signInWithPassword({
-      email:$("email").value.trim(),
-      password:$("password").value
-    });
+e.preventDefault();
+$("status").textContent="Signing in...";
 
-    if(error){
-      $("status").textContent=error.message;
-      return;
-    }
+const {error}=await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
 
-    $("loginForm").hidden=true;
-    $("rankForm").hidden=false;
-    $("status").textContent="Signed in.";
+if(error){
+$("status").textContent=error.message;
+return;
+}
 
-    const {data,error:loadError}=await db
-      .from("rank_settings")
-      .select("player_name,rank_name,rank_tier,rr,wins,losses")
-      .eq("id",1)
-      .maybeSingle();
+$("loginForm").hidden=true;
+$("rankForm").hidden=false;
+$("status").textContent="Signed in.";
 
-    if(loadError){
-      $("status").textContent="Rank loading error: "+loadError.message;
-      return;
-    }
+const {data,error:loadError}=await db
+.from("rank_settings")
+.select("player_name,rank_name,rank_tier,rr,wins,losses")
+.eq("id",1)
+.maybeSingle();
 
-    if(data){
-      $("playerName").value=data.player_name||"JAATOG";
-      $("rankName").value=data.rank_name||"ASCENDANT";
-      $("rankTier").value=String(data.rank_tier??1);
-      $("rrInput").value=data.rr??0;
-      $("winsInput").value=data.wins??0;
-      $("lossesInput").value=data.losses??0;
-    }
-  });
+if(loadError){
+$("status").textContent="Rank loading error: "+loadError.message;
+return;
+}
 
-  $("rankForm").addEventListener("submit",async e=>{
-    e.preventDefault();
-    $("saveBtn").disabled=true;
-    $("status").textContent="Saving...";
+if(data){
+$("playerName").value=data.player_name||"JAATOG";
+$("rankName").value=data.rank_name||"ASCENDANT";
+$("rankTier").value=String(data.rank_tier??1);
+$("rrInput").value=data.rr??0;
+$("winsInput").value=data.wins??0;
+$("lossesInput").value=data.losses??0;
+}
+});
 
-    const selectedRank=$("rankName").value;
+$("rankForm").addEventListener("submit",async e=>{
 
-    const selectedTier=selectedRank==="RADIANT"
-      ?1
-      :Number($("rankTier").value);
+e.preventDefault();
+$("saveBtn").disabled=true;
+$("status").textContent="Saving...";
 
-    const wins=Number($("winsInput").value);
-    const losses=Number($("lossesInput").value);
+const selectedRank=$("rankName").value;
 
-    const {error}=await db.from("rank_settings").upsert({
-      id:1,
-      player_name:$("playerName").value.trim(),
-      rank_name:selectedRank,
-      rank_tier:selectedTier,
-      rr:Number($("rrInput").value),
-      wins,
-      losses,
-      updated_at:new Date().toISOString()
-    },{onConflict:"id"});
+const selectedTier=selectedRank==="RADIANT"
+?1
+:Number($("rankTier").value);
 
-    $("status").textContent=error
-      ?error.message
-      :"Rank and daily W/L saved successfully!";
+const wins=Number($("winsInput").value);
+const losses=Number($("lossesInput").value);
 
-    $("saveBtn").disabled=false;
-  });
+const {error}=await db.from("rank_settings").upsert({
 
-  $("logoutBtn").addEventListener("click",async()=>{
-    await db.auth.signOut();
+id:1,
+player_name:$("playerName").value.trim(),
+rank_name:selectedRank,
+rank_tier:selectedTier,
+rr:Number($("rrInput").value),
+wins,
+losses,
+updated_at:new Date().toISOString()
 
-    $("rankForm").hidden=true;
-    $("loginForm").hidden=false;
-    $("password").value="";
-    $("status").textContent="Signed out.";
-  });
+},{onConflict:"id"});
+
+$("status").textContent=error
+?error.message
+:"Rank and daily W/L saved successfully!";
+
+$("saveBtn").disabled=false;
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+await db.auth.signOut();
+
+$("rankForm").hidden=true;
+$("loginForm").hidden=false;
+$("password").value="";
+$("status").textContent="Signed out.";
+
+});
+
 }
 </script>
 
