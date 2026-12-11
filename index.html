@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JaatOG Rank Overlay</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:transparent;color:white;font-family:Arial}
+#overlay{display:none;width:max-content;min-width:300px;padding:14px 18px;border:1px solid #3b82f6;border-radius:12px;background:rgba(8,13,25,.94)}
+.player{color:#9bbcff;font-size:13px;font-weight:bold;letter-spacing:2px}
+.rank{font-size:30px;font-weight:900;margin-top:4px}
+.meta{margin-top:5px;color:#d5deef}
+.rr{color:#7db1ff;font-weight:bold}
+.admin{max-width:420px;margin:24px auto;padding:22px;background:#101827;border:1px solid #29364e;border-radius:16px}
+h2{margin-top:0}
+label{display:block;margin:14px 0 6px;font-size:13px}
+input,select,button{width:100%;padding:12px;border-radius:8px;border:1px solid #35445d;background:#0b1220;color:white;font-size:15px}
+button{margin-top:16px;background:#2563eb;border:0;font-weight:bold}
+#status{font-size:13px;margin-top:12px;color:#a9c7ff}
+</style>
+</head>
+<body>
+
+<div id="overlay">
+  <div class="player" id="player">JAATOG</div>
+  <div class="rank" id="rank">Loading...</div>
+  <div class="meta"><span id="tier"></span> <span class="rr" id="rr"></span></div>
+</div>
+
+<div class="admin" id="admin">
+<h2>JaatOG Rank Manager</h2>
+
+<form id="loginForm">
+<label>Email</label>
+<input id="email" type="email" required>
+<label>Password</label>
+<input id="password" type="password" required>
+<button type="submit">Sign in</button>
+</form>
+
+<form id="rankForm" hidden>
+<label>Player Name</label>
+<input id="playerName" value="JaatOG" required>
+<label>Rank</label>
+<select id="rankName">
+<option>IRON</option><option>BRONZE</option><option>SILVER</option>
+<option>GOLD</option><option>PLATINUM</option><option>DIAMOND</option>
+<option>ASCENDANT</option><option>IMMORTAL</option><option>RADIANT</option>
+</select>
+<label>Tier</label>
+<input id="rankTier" type="number" min="1" max="3" value="1">
+<label>RR</label>
+<input id="rrInput" type="number" min="0" value="0">
+<button type="submit" id="saveBtn">Save Rank</button>
+<button type="button" id="logoutBtn">Sign Out</button>
+</form>
+<div id="status"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "PASTE_SUPABASE_PROJECT_URL";
+const SUPABASE_ANON_KEY = "PASTE_SUPABASE_ANON_OR_PUBLISHABLE_KEY";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const isOverlay = new URLSearchParams(location.search).get("view")==="overlay";
+
+if(isOverlay){
+  $("overlay").style.display="block";
+  $("admin").style.display="none";
+
+  async function refreshRank(){
+    const {data,error}=await db.from("rank_settings")
+      .select("player_name,rank_name,rank_tier,rr")
+      .eq("id",1).maybeSingle();
+
+    if(error){$("rank").textContent="Rank unavailable";return;}
+    if(!data){$("rank").textContent="No rank set";return;}
+
+    $("player").textContent=data.player_name||"JAATOG";
+    $("rank").textContent=data.rank_name||"UNRANKED";
+    $("tier").textContent=data.rank_tier?"Tier "+data.rank_tier:"";
+    $("rr").textContent=data.rr==null?"":data.rr+" RR";
+  }
+
+  refreshRank();
+  setInterval(refreshRank,5000);
+
+}else{
+
+  $("loginForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    $("status").textContent="Signing in...";
+
+    const {error}=await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("password").value
+    });
+
+    if(error){$("status").textContent=error.message;return;}
+
+    $("loginForm").hidden=true;
+    $("rankForm").hidden=false;
+    $("status").textContent="Signed in.";
+
+    const {data}=await db.from("rank_settings")
+      .select("player_name,rank_name,rank_tier,rr")
+      .eq("id",1).maybeSingle();
+
+    if(data){
+      $("playerName").value=data.player_name||"JaatOG";
+      $("rankName").value=data.rank_name||"ASCENDANT";
+      $("rankTier").value=data.rank_tier??1;
+      $("rrInput").value=data.rr??0;
+    }
+  });
+
+  $("rankForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    $("saveBtn").disabled=true;
+    $("status").textContent="Saving...";
+
+    const {error}=await db.from("rank_settings").upsert({
+      id:1,
+      player_name:$("playerName").value.trim(),
+      rank_name:$("rankName").value,
+      rank_tier:Number($("rankTier").value),
+      rr:Number($("rrInput").value),
+      updated_at:new Date().toISOString()
+    },{onConflict:"id"});
+
+    $("status").textContent=error?error.message:"Rank saved successfully!";
+    $("saveBtn").disabled=false;
+  });
+
+  $("logoutBtn").addEventListener("click",async()=>{
+    await db.auth.signOut();
+    $("rankForm").hidden=true;
+    $("loginForm").hidden=false;
+    $("password").value="";
+    $("status").textContent="Signed out.";
+  });
+}
+</script>
+</body>
+</html>
