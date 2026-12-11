@@ -1,230 +1,75 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JaatOG Rank Overlay</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Russo+One&family=Teko:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-html,body{
-  margin:0;
-  padding:0;
-  background:transparent;
-  color:#ffffff;
-  width:100%;
-  min-height:100vh;
-  overflow-x:hidden;
-}
+body{margin:0;background:transparent;color:white;font-family:Arial,sans-serif}
 
-/* ================= OVERLAY (EXACT FRAME ALIGNMENT) ================= */
 #overlay{
-  display:none;
-  width:100%;
-  padding:14px 8px;
-  background:transparent;
-  user-select:none;
+display:none;width:330px;padding:13px 17px;
+border:1px solid rgba(75,153,255,.72);
+border-radius:13px;
+background:linear-gradient(135deg,rgba(7,13,27,.96),rgba(10,22,42,.92));
+box-shadow:0 0 18px rgba(37,119,255,.22)
 }
 
-.hud-scaler{
-  width:960px;
-  max-width:100%;
-  transform-origin:top left;
+.player{
+text-align:center;font-size:23px;font-weight:900;
+letter-spacing:3px;margin-bottom:10px;color:#f4f8ff;
+text-shadow:0 0 12px rgba(92,157,255,.45)
 }
 
-.hud-canvas{
-  position:relative;
-  width:960px;
-  height:540px;
-  background:transparent;
-}
-
-.frame-bg{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  pointer-events:none;
-  z-index:1;
-}
-
-/* 1. Left Diamond Emblem Slot */
-.slot-icon{
-  position:absolute;
-  left:192px;
-  top:202px;
-  width:128px;
-  height:128px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  z-index:3;
+.rank-row{
+display:flex;align-items:center;
+justify-content:flex-start;gap:13px
 }
 
 #rankIcon{
-  width:118px;
-  height:118px;
-  object-fit:contain;
-  filter:drop-shadow(0 4px 10px rgba(0,0,0,0.85));
+width:66px;height:66px;flex:0 0 66px;
+object-fit:contain;
+filter:drop-shadow(0 0 7px rgba(77,150,255,.25))
 }
 
-/* 2. Player Name (JAATOG) */
-.slot-player{
-  position:absolute;
-  left:354px;
-  top:146px;
-  width:430px;
-  font-family:"Permanent Marker","Russo One","Arial Black",sans-serif;
-  font-size:66px;
-  line-height:0.95;
-  letter-spacing:2px;
-  text-transform:uppercase;
-  color:#f8fafc;
-  text-shadow:
-    0 3px 0 #090c14,
-    0 0 14px rgba(192,132,252,0.35),
-    0 8px 18px rgba(0,0,0,0.95);
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  z-index:3;
+.rank-copy{flex:1;min-width:0;text-align:left}
+
+.rank{
+font-size:18px;font-weight:900;
+letter-spacing:1.1px;color:white;line-height:1.2
 }
 
-/* 3. Rank Title (ASCENDANT 1) */
-.slot-rank{
-  position:absolute;
-  left:436px;
-  top:226px;
-  width:360px;
-  font-family:"Russo One","Teko","Arial Black",sans-serif;
-  font-style:italic;
-  font-size:32px;
-  line-height:1.05;
-  letter-spacing:2.5px;
-  text-transform:uppercase;
-  color:#e2e8f0;
-  text-shadow:0 3px 10px rgba(0,0,0,0.9);
-  white-space:nowrap;
-  z-index:3;
+.stats{
+display:flex;align-items:center;gap:10px;
+margin-top:6px;flex-wrap:wrap
 }
 
-/* 4. Bottom 3 Stat Boxes (RR | W | L) */
-.slot-rr{
-  position:absolute;
-  left:272px;
-  top:286px;
-  width:236px;
-  height:56px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  font-family:"Russo One","Teko","Arial Black",sans-serif;
-  font-style:italic;
-  z-index:3;
-}
+.rr{font-size:16px;font-weight:800;color:#82b7ff}
+.record{font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap}
+.win{color:#55df9a}
+.loss{color:#ff7777}
 
-.rr-num{
-  font-size:36px;
-  color:#ffffff;
-  text-shadow:0 2px 8px rgba(0,0,0,0.9);
-}
-
-.rr-unit{
-  font-size:24px;
-  color:#e2e8f0;
-  letter-spacing:1.5px;
-}
-
-.slot-win{
-  position:absolute;
-  left:514px;
-  top:286px;
-  width:154px;
-  height:56px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  font-family:"Russo One","Teko","Arial Black",sans-serif;
-  font-style:italic;
-  z-index:3;
-}
-
-.win-lbl{
-  font-size:32px;
-  color:#22c55e;
-  text-shadow:0 0 12px rgba(34,197,94,0.45);
-}
-
-.win-num{
-  font-size:36px;
-  color:#ffffff;
-  text-shadow:0 2px 8px rgba(0,0,0,0.9);
-}
-
-.slot-loss{
-  position:absolute;
-  left:674px;
-  top:286px;
-  width:128px;
-  height:56px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:10px;
-  font-family:"Russo One","Teko","Arial Black",sans-serif;
-  font-style:italic;
-  z-index:3;
-}
-
-.loss-lbl{
-  font-size:32px;
-  color:#ef4444;
-  text-shadow:0 0 12px rgba(239,68,68,0.45);
-}
-
-.loss-num{
-  font-size:36px;
-  color:#ffffff;
-  text-shadow:0 2px 8px rgba(0,0,0,0.9);
-}
-
-/* ================= ADMIN PANEL ================= */
 .admin{
-  max-width:420px;
-  margin:24px auto;
-  padding:22px;
-  background:#101827;
-  border:1px solid #29364e;
-  border-radius:16px;
-  color:white;
-  font-family:Arial,sans-serif;
+max-width:420px;margin:24px auto;padding:22px;
+background:#101827;border:1px solid #29364e;
+border-radius:16px;color:white
 }
 
 h2{margin:0 0 18px}
 label{display:block;margin:14px 0 6px;font-size:13px}
 
 input,select,button{
-  width:100%;
-  padding:12px;
-  border-radius:8px;
-  border:1px solid #35445d;
-  background:#0b1220;
-  color:white;
-  font-size:15px;
+width:100%;padding:12px;border-radius:8px;
+border:1px solid #35445d;background:#0b1220;
+color:white;font-size:15px
 }
 
 button{
-  margin-top:16px;
-  background:#2563eb;
-  border:0;
-  font-weight:bold;
-  cursor:pointer;
+margin-top:16px;background:#2563eb;
+border:0;font-weight:bold;cursor:pointer
 }
 
 #status{font-size:13px;margin-top:12px;color:#a9c7ff}
@@ -235,30 +80,14 @@ button{
 <body>
 
 <div id="overlay">
-  <div class="hud-scaler" id="hudScaler">
-    <div class="hud-canvas">
-      <img id="frameBg" class="frame-bg" alt="Overlay frame">
-
-      <div class="slot-icon">
-        <img id="rankIcon" alt="Rank icon">
-      </div>
-
-      <div class="slot-player" id="player">JAATOG</div>
-      <div class="slot-rank" id="rank">LOADING...</div>
-
-      <div class="slot-rr">
-        <span class="rr-num" id="rrVal">0</span>
-        <span class="rr-unit">RR</span>
-      </div>
-
-      <div class="slot-win">
-        <span class="win-lbl">W</span>
-        <span class="win-num" id="winsVal">0</span>
-      </div>
-
-      <div class="slot-loss">
-        <span class="loss-lbl">L</span>
-        <span class="loss-num" id="lossesVal">0</span>
+  <div class="player" id="player">JAATOG</div>
+  <div class="rank-row">
+    <img id="rankIcon" alt="Rank icon">
+    <div class="rank-copy">
+      <div class="rank" id="rank">LOADING...</div>
+      <div class="stats">
+        <span class="rr" id="rr"></span>
+        <span class="record" id="record"></span>
       </div>
     </div>
   </div>
@@ -300,6 +129,7 @@ button{
 <option value="1">1</option>
 <option value="2">2</option>
 <option value="3">3</option>
+<option value="4">4</option>
 </select>
 
 <label>RR</label>
@@ -320,9 +150,6 @@ button{
 </div>
 
 <script>
-// Apni frame PNG ka link / Vercel path yahan daalo (e.g. "./frame.png")
-const FRAME_IMAGE_URL = "./frame.png";
-
 const SUPABASE_URL="https://kfnzsclikrzzrphzdsoz.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_xgwPhgT-GbxK3k1obG8vMg_le0YWUg0";
 
@@ -348,17 +175,6 @@ IMMORTAL:24,
 RADIANT:27
 };
 
-function fitOverlayToViewport(){
-const scaler=$("hudScaler");
-if(!scaler)return;
-const baseW=960;
-const baseH=540;
-const availW=Math.max(window.innerWidth-16,240);
-const scale=Math.min(1,availW/baseW);
-scaler.style.transform=`scale(${scale})`;
-scaler.style.marginBottom=`-${Math.round((1-scale)*baseH)}px`;
-}
-
 function rankIconUrl(rank,tier){
 const first=RANK_FIRST_TIER[rank]??27;
 
@@ -380,13 +196,15 @@ $("rank").textContent=name==="RADIANT"
 ?"RADIANT"
 :`${name} ${tier}`;
 
-$("rrVal").textContent=data.rr==null?"0":String(data.rr);
+$("rr").textContent=data.rr==null
+?""
+:`${data.rr} RR`;
 
 const wins=Number(data.wins||0);
 const losses=Number(data.losses||0);
 
-$("winsVal").textContent=String(wins);
-$("lossesVal").textContent=String(losses);
+$("record").innerHTML=
+`<span class="win">W${wins}</span> <span class="loss">L${losses}</span>`;
 
 $("rankIcon").src=rankIconUrl(name,tier);
 
@@ -397,16 +215,12 @@ $("rankIcon").style.visibility="hidden";
 $("rankIcon").onload=()=>{
 $("rankIcon").style.visibility="visible";
 };
-fitOverlayToViewport();
 }
 
 if(isOverlay){
 
 $("overlay").style.display="block";
 $("admin").style.display="none";
-$("frameBg").src=FRAME_IMAGE_URL;
-fitOverlayToViewport();
-window.addEventListener("resize",fitOverlayToViewport);
 
 async function refreshRank(){
 
