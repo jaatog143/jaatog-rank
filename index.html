@@ -17,37 +17,42 @@ color:white;
 font-family:Arial,sans-serif
 }
 
-/* COMPACT BLACK & WHITE HUD */
+/* ANGULAR MONOCHROME ESPORTS HUD */
 #overlay{
 display:none;
 width:330px;
-padding:10px 13px;
-border:1px solid rgba(190,195,215,.48);
-border-radius:10px;
-background:
-radial-gradient(ellipse at 13% 50%,rgba(125,65,255,.19),transparent 36%),
-linear-gradient(120deg,rgba(5,5,9,.97),rgba(17,17,23,.96),rgba(5,5,9,.97));
-box-shadow:
-0 0 12px rgba(115,75,255,.18),
-0 0 20px rgba(55,130,255,.10),
-inset 0 1px 0 rgba(255,255,255,.10);
+padding:11px 14px;
 position:relative;
+isolation:isolate;
 overflow:hidden;
+background:
+radial-gradient(ellipse at 17% 52%,rgba(133,75,255,.22),transparent 38%),
+linear-gradient(115deg,rgba(5,5,8,.98),rgba(19,19,24,.97) 52%,rgba(5,5,9,.98));
+clip-path:polygon(0 0,96% 0,100% 18%,100% 100%,4% 100%,0 82%);
+box-shadow:0 0 16px rgba(112,73,255,.22),0 0 22px rgba(53,126,255,.12);
 }
 
 #overlay:before{
 content:"";
 position:absolute;
 inset:0;
-border-radius:10px;
+z-index:-1;
 pointer-events:none;
-background:linear-gradient(
-110deg,
-rgba(255,255,255,.07),
-transparent 28%,
-transparent 75%,
-rgba(125,75,255,.07)
-);
+border:1px solid rgba(220,222,235,.62);
+clip-path:polygon(0 0,96% 0,100% 18%,100% 100%,4% 100%,0 82%);
+background:linear-gradient(110deg,rgba(255,255,255,.10),transparent 34%,transparent 72%,rgba(128,78,255,.12));
+}
+
+#overlay:after{
+content:"";
+position:absolute;
+right:8px;
+top:7px;
+width:34px;
+height:4px;
+transform:skewX(-38deg);
+background:linear-gradient(90deg,#9b72ff,#64a9ff,transparent);
+opacity:.85;
 }
 
 .rank-row{
@@ -59,13 +64,13 @@ z-index:1
 }
 
 #rankIcon{
-width:67px;
-height:67px;
-flex:0 0 67px;
+width:69px;
+height:69px;
+flex:0 0 69px;
 object-fit:contain;
 filter:
-drop-shadow(0 0 7px rgba(150,85,255,.55))
-drop-shadow(0 0 12px rgba(70,130,255,.18))
+drop-shadow(0 0 7px rgba(151,91,255,.72))
+drop-shadow(0 0 14px rgba(74,139,255,.30))
 }
 
 .rank-copy{
@@ -77,18 +82,26 @@ text-align:left
 .player{
 font-size:21px;
 font-weight:900;
-letter-spacing:2px;
+letter-spacing:2.4px;
 color:#fff;
-line-height:1.15;
-text-shadow:0 1px 5px rgba(255,255,255,.15);
+line-height:1.12;
+text-shadow:0 1px 5px rgba(255,255,255,.18);
 margin-bottom:3px
+}
+
+.player:before{
+content:"♛";
+font-size:13px;
+color:#b8a0ff;
+margin-right:6px;
+vertical-align:2px
 }
 
 .rank{
 font-size:17px;
 font-weight:900;
-letter-spacing:1px;
-color:#e9e9ef;
+letter-spacing:1.2px;
+color:#ededf2;
 line-height:1.2
 }
 
@@ -98,7 +111,7 @@ align-items:center;
 gap:9px;
 margin-top:7px;
 padding-top:6px;
-border-top:1px solid rgba(255,255,255,.16);
+border-top:1px solid rgba(255,255,255,.20);
 flex-wrap:wrap
 }
 
@@ -115,8 +128,13 @@ letter-spacing:.4px;
 white-space:nowrap
 }
 
-.win{color:#55df9a}
-.loss{color:#ff7777}
+.win{color:#65e5a7}
+.loss{color:#ff8585}
+
+.stat-sep{
+color:rgba(255,255,255,.45);
+padding:0 3px
+}
 
 /* ADMIN PANEL */
 .admin{
@@ -291,7 +309,7 @@ const wins=Number(data.wins||0);
 const losses=Number(data.losses||0);
 
 $("record").innerHTML=
-`<span class="win">W${wins}</span> | <span class="loss">L${losses}</span>`;
+`<span class="win">W${wins}</span><span class="stat-sep">|</span><span class="loss">L${losses}</span>`;
 
 $("rankIcon").src=rankIconUrl(name,tier);
 
