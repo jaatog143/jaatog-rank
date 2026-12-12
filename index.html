@@ -153,3 +153,192 @@ const SUPABASE_URL="https://kfnzsclikrzzrphzdsoz.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_xgwPhgT-GbxK3k1obG8vMg_le0YWUg0";
 
 const db=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_ANON_KEY
+);
+
+const $=id=>document.getElementById(id);
+const isOverlay=new URLSearchParams(location.search).get("view")==="overlay";
+
+const TIER_SET="03621f52-342b-cf4e-4f86-9350a49c6d04";
+
+const RANK_FIRST_TIER={
+IRON:3,
+BRONZE:6,
+SILVER:9,
+GOLD:12,
+PLATINUM:15,
+DIAMOND:18,
+ASCENDANT:21,
+IMMORTAL:24,
+RADIANT:27
+};
+
+function rankIconUrl(rank,tier){
+const first=RANK_FIRST_TIER[rank]??27;
+const iconDivision=Math.min(Math.max(Number(tier||1),1),3);
+
+const iconTier=rank==="RADIANT"
+?27
+:first+iconDivision-1;
+
+return `https://media.valorant-api.com/competitivetiers/${TIER_SET}/${iconTier}/largeicon.png`;
+}
+
+function paintRank(data){
+
+const name=String(data.rank_name||"UNRANKED").toUpperCase();
+const tier=Math.min(Math.max(Number(data.rank_tier||1),1),4);
+
+$("player").textContent=data.player_name||"JAATOG";
+
+$("rank").textContent=name==="RADIANT"
+?"RADIANT"
+:`${name} ${tier}`;
+
+$("rr").textContent=data.rr==null
+?""
+:`${data.rr} RR`;
+
+const wins=Number(data.wins||0);
+const losses=Number(data.losses||0);
+
+$("record").innerHTML=
+`<span class="win">W${wins}</span> <span class="loss">L${losses}</span>`;
+
+$("rankIcon").src=rankIconUrl(name,tier);
+
+$("rankIcon").onerror=()=>{
+$("rankIcon").style.visibility="hidden";
+};
+
+$("rankIcon").onload=()=>{
+$("rankIcon").style.visibility="visible";
+};
+}
+
+if(isOverlay){
+
+$("overlay").style.display="block";
+$("admin").style.display="none";
+
+async function refreshRank(){
+
+const {data,error}=await db
+.from("rank_settings")
+.select("player_name,rank_name,rank_tier,rr,wins,losses")
+.eq("id",1)
+.maybeSingle();
+
+if(error){
+$("rank").textContent="RANK UNAVAILABLE";
+return;
+}
+
+if(!data){
+$("rank").textContent="NO RANK SET";
+return;
+}
+
+paintRank(data);
+}
+
+refreshRank();
+setInterval(refreshRank,5000);
+
+}else{
+
+$("overlay").style.display="none";
+$("admin").style.display="block";
+
+$("loginForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+$("status").textContent="Signing in...";
+
+const {error}=await db.auth.signInWithPassword({
+email:$("email").value.trim(),
+password:$("password").value
+});
+
+if(error){
+$("status").textContent=error.message;
+return;
+}
+
+$("loginForm").hidden=true;
+$("rankForm").hidden=false;
+$("status").textContent="Signed in.";
+
+const {data,error:loadError}=await db
+.from("rank_settings")
+.select("player_name,rank_name,rank_tier,rr,wins,losses")
+.eq("id",1)
+.maybeSingle();
+
+if(loadError){
+$("status").textContent="Rank loading error: "+loadError.message;
+return;
+}
+
+if(data){
+$("playerName").value=data.player_name||"JAATOG";
+$("rankName").value=data.rank_name||"ASCENDANT";
+$("rankTier").value=String(Math.min(Math.max(Number(data.rank_tier??1),1),4));
+$("rrInput").value=data.rr??0;
+$("winsInput").value=data.wins??0;
+$("lossesInput").value=data.losses??0;
+}
+});
+
+$("rankForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+$("saveBtn").disabled=true;
+$("status").textContent="Saving...";
+
+const selectedRank=$("rankName").value;
+
+const selectedTier=selectedRank==="RADIANT"
+?1
+:Math.min(Math.max(Number($("rankTier").value),1),4);
+
+const wins=Number($("winsInput").value);
+const losses=Number($("lossesInput").value);
+
+const {error}=await db.from("rank_settings").upsert({
+
+id:1,
+player_name:$("playerName").value.trim(),
+rank_name:selectedRank,
+rank_tier:selectedTier,
+rr:Number($("rrInput").value),
+wins,
+losses,
+updated_at:new Date().toISOString()
+
+},{onConflict:"id"});
+
+$("status").textContent=error
+?error.message
+:"Rank and daily W/L saved successfully!";
+
+$("saveBtn").disabled=false;
+});
+
+$("logoutBtn").addEventListener("click",async()=>{
+
+await db.auth.signOut();
+
+$("rankForm").hidden=true;
+$("loginForm").hidden=false;
+$("password").value="";
+$("status").textContent="Signed out.";
+
+});
+
+}
+</script>
+
+</body>
+</html>
