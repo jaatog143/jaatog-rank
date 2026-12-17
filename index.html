@@ -127,6 +127,7 @@ button{margin-top:16px;background:#2563eb;border:0;font-weight:bold;cursor:point
 <option value="1">1</option>
 <option value="2">2</option>
 <option value="3">3</option>
+<option value="4">4</option>
 </select>
 
 <label>RR</label>
@@ -171,7 +172,7 @@ return `https://media.valorant-api.com/competitivetiers/${TIER_SET}/${iconTier}/
 
 function paintRank(data){
 const name=String(data.rank_name||"UNRANKED").toUpperCase();
-const tier=Math.min(Math.max(Number(data.rank_tier||1),1),3);
+const tier=Math.min(Math.max(Number(data.rank_tier||1),1),4);
 const rr=Number(data.rr||0);
 const today=Number(data.today_rr||0);
 
@@ -234,7 +235,7 @@ if(data){
 $("playerName").value=data.player_name||"JAATOG";
 $("rankLabelInput").value=data.rank_label??"#186";
 $("rankName").value=data.rank_name||"RADIANT";
-$("rankTier").value=String(Math.min(Math.max(Number(data.rank_tier??1),1),3));
+$("rankTier").value=String(Math.min(Math.max(Number(data.rank_tier??1),1),4));
 $("rrInput").value=data.rr??0;
 $("todayRRInput").value=data.today_rr??0;
 $("winsInput").value=data.wins??0;
@@ -249,7 +250,7 @@ $("status").textContent="Saving...";
 
 const selectedRank=$("rankName").value;
 const selectedTier=selectedRank==="RADIANT"?1:
-Math.min(Math.max(Number($("rankTier").value),1),3);
+Math.min(Math.max(Number($("rankTier").value),1),4);
 
 const {error}=await db.from("rank_settings").upsert({
 id:1,
